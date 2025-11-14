@@ -30,7 +30,7 @@ class WhistJudger:
         if not self.game.is_over():
             current_player = self.game.round.get_current_player()
             if not self.game.round.is_bidding_over():
-                legal_bids = list(range(1, self.game.size_round+1))
+                legal_bids = list(range(self.game.size_round+1))
 
                 if (current_player.player_id + 1) % self.game.num_players == self.game.round.starting_player:
                     illegal_bid = self.game.size_round -  sum(b for b in self.game.round.bids if b is not None)
