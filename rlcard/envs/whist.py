@@ -132,7 +132,7 @@ class DefaultWhistStateExtractor(WhistStateExtractor):
         state_shape_size += 6 * 48 # hands_rep_size
         state_shape_size += 6 * 48 # trick_rep_size
         # TODO: Check hidden card if needed
-        state_shape_size += 48 # hidden_cards_rep_size
+        #state_shape_size += 48 # hidden_cards_rep_size
         state_shape_size += 6  # current_player_rep_size
         state_shape_size += 1  # is_bidding_rep_size
         state_shape_size += 9 * 6 # bid_amount_rep_size
@@ -158,8 +158,10 @@ class DefaultWhistStateExtractor(WhistStateExtractor):
         # TODO: Check if correct for rounds of 1
         hands_rep = [np.zeros(48, dtype=int) for _ in range(game.num_players)]
         if not game.is_over():
-            for card in game.round.players[current_player_id].hand:
-                hands_rep[current_player_id][card.card_id] = 1
+            for player_id, player in enumerate(game.round.players):
+                if (player.player_id == current_player_id) ^ game.size_round == 1:
+                    for card in player.hand:
+                        hands_rep[player_id][card.card_id] = 1
 
         # construct trick_pile_rep
         trick_pile_rep = [np.zeros(48, dtype=int) for _ in range(game.num_players)]
@@ -170,24 +172,24 @@ class DefaultWhistStateExtractor(WhistStateExtractor):
                 card = move.card
                 trick_pile_rep[player.player_id][card.card_id] = 1
 
-        # construct hidden_card_rep
-        hidden_cards_rep = np.zeros(48, dtype=int)
-        for player in game.round.players:
-            if (player.player_id != current_player_id) ^ game.size_round == 1:
-                for card in player.hand:
-                    hidden_cards_rep[card.card_id] = 1
+        # # construct hidden_card_rep
+        # hidden_cards_rep = np.zeros(48, dtype=int)
+        # for player in game.round.players:
+        #     if (player.player_id != current_player_id) ^ game.size_round == 1:
+        #         for card in player.hand:
+        #             hidden_cards_rep[card.card_id] = 1
 
         # construct current_player_rep
         current_player_rep = np.zeros(game.num_players, dtype=int)
         current_player_rep[current_player_id] = 1
 
         # construct is_bidding_rep
-        is_bidding_rep = np.array([1] if game.round.is_bidding_over() else [0])
+        is_bidding_rep = np.array([0] if game.round.is_bidding_over() else [1])
 
         # construct bids_rep
         bids_rep = [np.zeros(9, dtype=int) for _ in range(game.num_players)]
         for pid, bid in enumerate(game.round.bids):
-            bids_rep[pid] = bid
+            bids_rep[pid][bid] = 1
 
         # construct trump_card_rep
         trump_card_rep = np.zeros(48, dtype=int)
@@ -196,11 +198,12 @@ class DefaultWhistStateExtractor(WhistStateExtractor):
         rep = []
         rep += hands_rep
         rep += trick_pile_rep
-        rep.append(hidden_cards_rep)
+        #rep.append(hidden_cards_rep)
         rep.append(current_player_rep)
         rep.append(is_bidding_rep)
-        rep.append(bids_rep)
+        rep += (bids_rep)
         rep.append(trump_card_rep)
+
 
         obs = np.concatenate(rep)
         extracted_state['obs'] = obs

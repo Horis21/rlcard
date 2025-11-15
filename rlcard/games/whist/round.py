@@ -57,6 +57,7 @@ class WhistRound:
 
     def play_card(self, action: PlayCardAction):
         player = self.players[self.current_player_id]
+        #print(f"Player {player.player_id} plays {action.card}")
         card = action.card
 
         # Enforce following suit / trump rule
@@ -77,7 +78,7 @@ class WhistRound:
         self.move_sheet.append(move)
         self.total_cards_played += 1
 
-        if self.current_player_id == self.starting_player - 1:
+        if (self.current_player_id + 1) % self.num_players == self.starting_player:
             winner = self.resolve_trick_winner()
             self.tricks_taken[winner.player_id] += 1
             self.trick_moves.clear()

@@ -33,7 +33,6 @@ class WhistGame:
 
     def init_game(self):
         ''' Initialilze the game
-
         Returns:
             state (dict): the first state of the game
             player_id (int): current player's id
@@ -43,7 +42,7 @@ class WhistGame:
         self.round = WhistRound(num_players=self.num_players, size_round = self.size_round, np_random=self.np_random)
         for player_id in range(self.num_players):
             player = self.round.players[player_id]
-            self.round.dealer.deal_cards(player=player, num=self.num_players)
+            self.round.dealer.deal_cards(player=player, num=self.size_round)
         self.current_player_id = self.round.current_player_id
         state = self.get_state(player_id=self.current_player_id)
         return state, self.current_player_id
